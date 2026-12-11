@@ -60,7 +60,7 @@ Ask at most about four questions at once, each with a recommended default:
 - **Cover with a control table?** Recommend it for multi-part, formal or to-be-approved documents. For short notes, recommend no cover.
 - **Classification line** (e.g. "Internal, do not share")? Needed if the content is sensitive.
 - **Part names and order.** Default: file order and each file's first `#` heading.
-- **Language of the chrome.** `vi` or `en`; default to the language of the content.
+- **Language of the chrome.** `en` or `vi`; default to the language of the content. Leaving `lang` out of `doc.json` gives `en`.
 
 Do not ask about things you can read from the files.
 

@@ -35,7 +35,8 @@ const out = path.resolve(configDir, outIdx > 0 ? path.resolve(args[outIdx + 1]) 
 // cannot overwrite other files or pull a key or .env file into the page.
 if (!/\.html?$/i.test(out)) fail(`output must end in .html or .htm, got: ${out}`);
 
-const lang = cfg.lang === 'en' ? 'en' : 'vi';
+const lang = cfg.lang === undefined ? 'en' : String(cfg.lang);
+if (!Object.hasOwn(LABELS, lang)) fail(`lang must be one of ${Object.keys(LABELS).join(', ')}, got "${cfg.lang}"`);
 const L = LABELS[lang];
 if (!Array.isArray(cfg.parts) || !cfg.parts.length) fail('doc.json needs "parts": [{ "file": "x.md" }, ...]');
 
