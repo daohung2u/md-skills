@@ -148,7 +148,7 @@ A Markdown file can still name any local image the build can read, and the outpu
 npm test --prefix ~/.claude/skills/md-office-docs/scripts
 ```
 
-About 120 tests cover config validation, the Markdown model, each format's output and the command line. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline.
+About 120 tests cover config validation, the Markdown model, each format's output and the command line. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
 
 ## Folder
 

@@ -146,7 +146,7 @@ The page is still a copy of your Markdown. If the content is sensitive, keep the
 npm test --prefix ~/.claude/skills/md-document-html/scripts
 ```
 
-The tests run the real builder on throwaway folders in the system temp folder: the sample page still matches a fresh build, links, escaping, highlights, and every input the builder must refuse.
+The tests run the real builder on throwaway folders in the system temp folder: the sample page still matches a fresh build, links, escaping, highlights, and every input the builder must refuse. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
 
 ## Folder
 
