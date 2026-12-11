@@ -104,7 +104,8 @@ const rootVars = REQUIRED_COLORS.map((k) => `--${kebab(k)}:${colors[k]}`).join('
 // ---------- helpers ----------
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const generated = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local time, as md-office-docs
+const now = new Date(); // YYYY-MM-DD in local time, the same day md-office-docs prints
+const generated = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 const fill = (s) => String(s).replace(/\{\{generated\}\}/g, generated);
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')

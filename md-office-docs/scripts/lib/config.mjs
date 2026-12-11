@@ -153,7 +153,8 @@ export function loadConfig(argv) {
     fail('"control" must be a list of [label, value] pairs, e.g. [["Version", "1.0"]]');
   }
 
-  const generated = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD, local time
+  const now = new Date(); // YYYY-MM-DD in local time, without relying on locale data
+  const generated = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const fill = (s) => String(s ?? '').replace(/\{\{generated\}\}/g, generated);
   const title = cfg.title ? String(cfg.title) : '';
   const org = cfg.org ? String(cfg.org) : '';
