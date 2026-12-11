@@ -136,7 +136,7 @@ The page is still a copy of your Markdown. If the content is sensitive, keep the
 
 ## Limits
 
-- The output is HTML (and PDF through the browser's print dialog). It does not write `.docx`.
+- The output is HTML (and PDF through the browser's print dialog). For `.docx`, `.pptx` or a PDF with printed page numbers in the contents, use [`md-office-docs`](../md-office-docs/) on the same files.
 - Labels for the page chrome (Outline, Contents, Part, Print) exist in English (`"lang": "en"`) and Vietnamese (`"lang": "vi"`).
 - Page numbers in the contents are part letters, not printed page numbers, because the browser decides page breaks.
 

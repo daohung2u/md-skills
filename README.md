@@ -1,6 +1,6 @@
 # md-skills
 
-[Claude Code](https://docs.claude.com/en/docs/claude-code/skills) skills that turn Markdown into documents.
+[Claude Code](https://code.claude.com/docs/en/skills) skills that turn Markdown into documents.
 
 | Skill | What it does |
 |---|---|
@@ -27,15 +27,18 @@ Install the <skill-name> skill from https://github.com/daohung2u/md-skills for m
 Do not run any other script from the repository, and delete the temporary clone when done.
 ```
 
-Or by hand:
+Or by hand (copy only the skills you want):
 
 ```bash
 git clone --depth 1 https://github.com/daohung2u/md-skills.git
-cp -R md-skills/md-document-html ~/.claude/skills/
+cp -R md-skills/md-document-html md-skills/md-office-docs ~/.claude/skills/
 npm ci --prefix ~/.claude/skills/md-document-html/scripts
+npm ci --prefix ~/.claude/skills/md-office-docs/scripts
 ```
 
-Each skill's own README has the details. `md-office-docs` also needs Chrome, Chromium or Edge for PDF output.
+Requirements: Node.js 20 or later for `md-document-html`, 20.6 or later for `md-office-docs`. `md-office-docs` also needs Chrome, Chromium or Edge for PDF output; DOCX and PPTX work without a browser.
+
+Claude Code picks the skills up in new sessions. Each skill's own README has the details.
 
 ## License
 

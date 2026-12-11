@@ -8,7 +8,7 @@ You give it one or more `.md` files (or content still in the chat). It gives bac
 
 - **DOCX** with real Word heading styles, a contents field, bookmarks and internal links between parts, numbered and bulleted lists, tables with a repeating header row, images, a cover with a document-control table, and a header and footer with page numbers.
 - **PDF** printed by headless Chrome: cover, contents with real page numbers, PDF bookmarks, running header and footer with «Page n of N».
-- **PPTX** with native, editable slides: a title slide, a divider per part, one slide per `##` section, tables and images on their own slides, optional **card** and **step** layouts, and speaker notes holding each slide's full text. Long sections continue on the next slide; nothing is cut.
+- **PPTX** with native, editable slides: a title slide, a divider per part, one slide per `##` section, tables and images on their own slides, optional **card** and **step** layouts, and speaker notes holding each slide's full text. Long sections continue on the next slide instead of being cut; only a long part introduction is shortened on its divider slide, and its notes keep the full text.
 
 It reads the same `doc.json` and `tokens.json` as [`md-document-html`](../md-document-html/), so one folder of Markdown can become a web page and three office files.
 
@@ -148,7 +148,7 @@ A Markdown file can still name any local image the build can read, and the outpu
 npm test --prefix ~/.claude/skills/md-office-docs/scripts
 ```
 
-About 120 tests cover config validation, the Markdown model, each format's output and the command line. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
+122 tests cover config validation, the Markdown model, each format's output and the command line. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
 
 ## Folder
 
