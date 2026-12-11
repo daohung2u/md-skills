@@ -128,11 +128,12 @@ The sister skill [`md-office-docs`](../md-office-docs/) reads the same `doc.json
 - Raw HTML in Markdown is escaped, not rendered.
 - `javascript:` links are not turned into links.
 - Token colours, font names and table widths are checked before they go into CSS. A bad value stops the build with a clear message.
-- The builder reads only `.md` / `.markdown` files and writes only `.html` / `.htm`, so a `doc.json` from someone else cannot pull a key file into the page or overwrite other files.
+- The builder reads only `.md` / `.markdown` parts, a `.json` token file and the PNG, JPEG, GIF or WebP images the Markdown names (their contents are checked, not just the extension). It writes only `.html` / `.htm`, and an `output` set in `doc.json` must stay inside that file's folder, so a `doc.json` from someone else cannot pull a key file into the page or overwrite files elsewhere. Error messages never quote a file's contents.
+- Local images are embedded in the page, so it stays one file you can move or send.
 - `markdown-it` is loaded only from the skill's own `scripts/node_modules`, so building a document never runs code from the repository you are documenting.
 - The page loads no scripts from other sites.
 
-The page is still a copy of your Markdown. If the content is sensitive, keep the HTML wherever you keep the source, and avoid remote images: they load (and can be logged) every time someone opens the page.
+The page is still a copy of your Markdown, and a Markdown file can name any local image the build can read. Review Markdown you did not write before building it. If the content is sensitive, keep the HTML wherever you keep the source, and avoid remote images: they load (and can be logged) every time someone opens the page.
 
 ## Limits
 
@@ -146,7 +147,7 @@ The page is still a copy of your Markdown. If the content is sensitive, keep the
 npm test --prefix ~/.claude/skills/md-document-html/scripts
 ```
 
-The tests run the real builder on throwaway folders in the system temp folder: the sample page still matches a fresh build, links, escaping, highlights, and every input the builder must refuse. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
+The tests run the real builder on throwaway folders in the system temp folder: the sample page still matches a fresh build, links, escaping, highlights, embedded images, and every input the builder must refuse. Scenario tests build the kinds of documents people actually make (a runbook with screenshots in its steps, a two-part handbook, an audit report with a cover, plain handover notes) and check that every word and picture reaches the page and every in-page link lands. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
 
 ## Folder
 

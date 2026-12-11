@@ -190,3 +190,109 @@ test('NG: markdown-it from a parent node_modules is refused', () => {
     assert.match(r.stderr, /markdown-it is not installed for this skill\. Run once: npm ci --prefix/);
   } finally { f.cleanup(); fs.rmSync(proj, { recursive: true, force: true }); }
 });
+
+// ---------- output path ----------
+// "output" comes from doc.json, which may be someone else's: it must stay in the doc.json folder.
+test('NG: "output" that climbs out of the doc.json folder', () => userError({ doc: { output: '../escape.html' } }, /"output" must stay inside the doc\.json folder/));
+test('NG: "output" given as an absolute path', () => userError({ doc: { output: path.join(os.tmpdir(), 'mdh-abs.html') } }, /"output" must stay inside the doc\.json folder/));
+test('HP: "output" in a subfolder of the doc.json folder', () => {
+  const f = fixture({ doc: { output: 'site/out.html' } });
+  try {
+    fs.mkdirSync(path.join(f.dir, 'site'));
+    const r = run([f.doc]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fs.existsSync(path.join(f.dir, 'site', 'out.html')));
+  } finally { f.cleanup(); }
+});
+test('HP: --out typed by the user may point outside the doc.json folder', () => {
+  const f = fixture();
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'mdh-out-'));
+  try {
+    const r = run([f.doc, '--out', path.join(elsewhere, 'x.html')]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fs.existsSync(path.join(elsewhere, 'x.html')));
+  } finally { f.cleanup(); fs.rmSync(elsewhere, { recursive: true, force: true }); }
+});
+
+// ---------- local images ----------
+const PNG_1PX = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000' + '1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082', 'hex');
+function withFiles(files, extra, doc = {}) {
+  const f = fixture({ files, doc });
+  for (const [name, data] of Object.entries(extra)) {
+    fs.mkdirSync(path.dirname(path.join(f.dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(f.dir, name), data);
+  }
+  return f;
+}
+test('HP: a local image is embedded, so the page still shows it after it is moved', () => {
+  const f = withFiles({ '01-a.md': '# A\n\n![Chart](img/chart.png)\n' }, { 'img/chart.png': PNG_1PX });
+  try {
+    const r = run([f.doc]);
+    assert.equal(r.status, 0, r.stderr);
+    const html = fs.readFileSync(path.join(f.dir, 'out.html'), 'utf8');
+    assert.match(html, /<img src="data:image\/png;base64,iVBORw0KGgo[^"]*" alt="Chart">/);
+    assert.doesNotMatch(html, /src="img\/chart\.png"/);
+  } finally { f.cleanup(); }
+});
+test('HP: a part in a subfolder resolves its images from its own folder', () => {
+  const f = withFiles({}, { 'docs/a.md': '# A\n\n![x](pic.png)\n', 'docs/pic.png': PNG_1PX }, { parts: [{ file: 'docs/a.md' }] });
+  try {
+    const r = run([f.doc]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(fs.readFileSync(path.join(f.dir, 'out.html'), 'utf8'), /src="data:image\/png;base64,/);
+  } finally { f.cleanup(); }
+});
+test('EC: a remote image stays a link and is not fetched', () => {
+  const h = page({ files: { '01-a.md': '# A\n\n![x](https://example.com/x.png)\n' } });
+  assert.match(h, /<img src="https:\/\/example\.com\/x\.png" alt="x">/);
+});
+const IMG_NG = [
+  ['image file missing', { '01-a.md': '# A\n\n![x](nope.png)\n' }, {}, /01-a\.md: image not found/],
+  ['image type that cannot be embedded', { '01-a.md': '# A\n\n![x](d.svg)\n' }, { 'd.svg': '<svg/>' }, /only \.png, \.jpg, \.gif and \.webp/],
+  ['file named .png that is not a PNG', { '01-a.md': '# A\n\n![x](fake.png)\n' }, { 'fake.png': 'API_KEY=x' }, /fake\.png is not a PNG file/],
+];
+for (const [label, files, extra, pattern] of IMG_NG) {
+  test(`NG: ${label}`, () => {
+    const f = withFiles(files, extra);
+    try {
+      const r = run([f.doc]);
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stderr, pattern);
+      assert.doesNotMatch(r.stderr, /\n\s+at /, 'no stack trace');
+    } finally { f.cleanup(); }
+  });
+}
+
+// ---------- files that are not what they claim ----------
+test('NG: tokens pointing at a .env file is refused without reading it', () => {
+  const f = withFiles({ '01-a.md': '# A\n' }, { 'secrets.env': 'API_KEY=not-a-real-key-123\n' }, { tokens: 'secrets.env' });
+  try {
+    const r = run([f.doc]);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the token file must be a \.json file/);
+    assert.doesNotMatch(r.stderr, /not-a-real-key/);
+  } finally { f.cleanup(); }
+});
+test('NG: a doc.json that is not JSON is reported without its contents', () => {
+  const f = fixture();
+  try {
+    fs.writeFileSync(f.doc, 'TOKEN=not-a-real-token-456');
+    const r = run([f.doc]);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /it is not valid JSON/);
+    assert.doesNotMatch(r.stderr, /not-a-real-token/);
+  } finally { f.cleanup(); }
+});
+
+// ---------- build date ----------
+test('EC: {{generated}} is the local date, the same day md-office-docs prints', () => {
+  for (const tz of ['Etc/GMT-14', 'Etc/GMT+12']) {
+    const f = fixture({ doc: { control: [['Built', '{{generated}}']] } });
+    try {
+      const r = run([f.doc], { env: { ...process.env, TZ: tz } });
+      assert.equal(r.status, 0, r.stderr);
+      const want = new Date().toLocaleDateString('sv-SE', { timeZone: tz });
+      assert.match(fs.readFileSync(path.join(f.dir, 'out.html'), 'utf8'), new RegExp(`<td>${want}</td>`), tz);
+    } finally { f.cleanup(); }
+  }
+});

@@ -42,7 +42,7 @@ Relative paths in `doc.json` (parts, tokens) resolve from its own folder. Image 
 | Field | Required | Meaning here |
 |---|---|---|
 | `parts` | yes | Ordered list of `{ file, ref?, name? }`. `file` must end in `.md` or `.markdown`. With more than one part, `ref` defaults to A, B, C… The part title is the file's first `#` heading; without one, `name`, then the file name. |
-| `tokens` | yes | Path to a token file, or the token object inline. See below. |
+| `tokens` | yes | Path to a `.json` token file, or the token object inline. See below. |
 | `lang` | no | `en` or `vi` (default `en`). Sets labels such as Contents, Part, Page … of. |
 | `title` | no | Document title: cover, title slide, file properties. Without it there is no cover page. |
 | `subtitle` | no | Under the title on the cover and the title slide. Inline Markdown allowed. |
@@ -86,7 +86,7 @@ PPTX slides are planned from the Markdown:
 
 - Each part (`#`) gets a divider slide when there is more than one part.
 - Each `##` section becomes one slide, or several marked "(continued)" when its text, list or table does not fit. Nothing is dropped, and the speaker notes carry the slide's full text.
-- A table or an image gets a slide of its own; a short paragraph before it becomes the slide's lead line, and short text after an image sits beside it.
+- A table or an image gets a slide of its own; a short paragraph before it becomes the slide's lead line, and short text after an image sits beside it. An image inside a list item or a quote gets its own slide right after that list or quote.
 - `###` and `####` inside a section become bold lines.
 
 A hint on its own line, anywhere under a `##` heading, asks for a different layout for that section:
@@ -103,10 +103,10 @@ A hint on its own line, anywhere under a `##` heading, asks for a different layo
 
 | Hint | Result |
 |---|---|
-| `cards` | A grid of up to 6 cards per slide. Each card is one list item, or one `###` subsection. A leading bold phrase in a list item becomes the card title. |
+| `cards` | A grid of up to 6 cards per slide. Each card is one list item, or one `###` subsection: whichever comes first in the section decides. A leading bold phrase in a list item becomes the card title. |
 | `steps` | Numbered steps in a row, up to 5 per slide, from an ordered or bullet list or from `###` subsections. |
 
-Text before the list becomes the slide's lead line when it is short (≤ 240 characters); otherwise it gets its own slide first. Short text after the list goes under the grid; longer text goes on a continuation slide.
+Text before the list becomes the slide's lead line when it is short (≤ 240 characters); otherwise it gets its own slide first. Short text after the list goes under the grid; longer text, and any `###` after the list, goes on a continuation slide. A card holds text only: when a `###` card would need an image or a table, the section keeps the default layout and the build prints a warning.
 
 A hint needs at least two items. Without them the build warns and uses the default layout. A hint before the first `##`, or an unknown hint, is ignored with a warning. Hints inside fenced code are left as code.
 

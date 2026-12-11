@@ -69,11 +69,35 @@ export async function writePptx(C, parts, inlineRuns, outFile, warn) {
     flush();
   }
 
-  // Card / step items: the first list, or the ### subsections.
-  function cardItems(blocks) {
-    const list = blocks.find((b) => b.type === 'list');
-    if (list) {
-      return list.items.map((it) => {
+  // A text box cannot hold a picture, so images inside a list item or a quote are moved out
+  // to just after that block and get a slide of their own like any other image.
+  function stripImages(b, found) {
+    if (b.type === 'image') { found.push(b); return null; }
+    const keep = (list) => list.map((x) => stripImages(x, found)).filter(Boolean);
+    if (b.type === 'note') return { ...b, blocks: keep(b.blocks) };
+    if (b.type === 'list') return { ...b, items: b.items.map((it) => ({ ...it, blocks: keep(it.blocks) })) };
+    return b;
+  }
+  function hoistImages(blocks) {
+    const out = [];
+    for (const b of blocks) {
+      const found = [];
+      const kept = stripImages(b, found);
+      if (kept) out.push(kept);
+      out.push(...found);
+    }
+    return out;
+  }
+
+  // Card / step items come from whichever comes first in the section: a list (one card per
+  // item) or ### subsections (one card each). k is the index of that first block.
+  function cardSource(blocks) {
+    const k = blocks.findIndex((b) => b.type === 'list' || (b.type === 'heading' && b.level >= 3));
+    return k < 0 ? null : { k, fromList: blocks[k].type === 'list' };
+  }
+  function cardItems(blocks, src) {
+    if (src.fromList) {
+      return blocks[src.k].items.map((it) => {
         const p = it.blocks.find((x) => x.type === 'para');
         const runs = p ? p.runs : [];
         const lead = runs[0] && runs[0].b ? runs[0].text.replace(/[\s:.–—-]+$/, '') : '';
@@ -84,7 +108,7 @@ export async function writePptx(C, parts, inlineRuns, outFile, warn) {
       });
     }
     const out = [];
-    for (const b of blocks) {
+    for (const b of blocks.slice(src.k)) {
       if (b.type === 'heading' && b.level >= 3) out.push({ title: b.text, body: '' });
       else if (out.length) { const t = flatten([b]).map((x) => plainText(x.runs)).join(' '); out[out.length - 1].body = [out[out.length - 1].body, t].filter(Boolean).join(' '); }
     }
@@ -104,10 +128,16 @@ export async function writePptx(C, parts, inlineRuns, outFile, warn) {
   }
 
   function planSection(title, blocks, ids, layout) {
+    blocks = hoistImages(blocks);
     if (layout) {
-      const items = cardItems(blocks);
-      if (items.length >= 2) {
-        const k = blocks.findIndex((b) => b.type === 'list' || (b.type === 'heading' && b.level >= 3));
+      const src = cardSource(blocks);
+      // ### cards hold text only: when a subsection carries an image or a table, keep the default layout.
+      const rich = !!src && !src.fromList && blocks.slice(src.k).some((b) => b.type === 'image' || b.type === 'table');
+      const items = src && !rich ? cardItems(blocks, src) : [];
+      if (rich) warn(`slide "${title}": layout ${layout} cannot put an image or table inside a card; using the default layout`);
+      else if (items.length < 2) warn(`slide "${title}": layout ${layout} needs a list or ### subsections with 2+ items; using the default layout`);
+      else {
+        const { k } = src;
         const before = blocks.slice(0, k);
         const leadText = plainText(before.filter((b) => b.type === 'para').flatMap((b) => [...b.runs, { text: ' ' }]));
         const leadFits = before.every((b) => b.type === 'para') && leadText.length <= 240;
@@ -123,7 +153,6 @@ export async function writePptx(C, parts, inlineRuns, outFile, warn) {
         if (after.length && !footFits) planSection(`${title} (${C.L.cont})`, after, [], undefined);
         return;
       }
-      warn(`slide "${title}": layout ${layout} needs a list or ### subsections with 2+ items; using the default layout`);
     }
     // Default: text, with tables and images on slides of their own, in document order.
     let buf = [];

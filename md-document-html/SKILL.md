@@ -111,7 +111,8 @@ These choices keep later edits consistent.
 - **Links between parts.** `other-part.md` and `other-part.md#heading` links resolve to the right part. A `#heading-slug` link resolves by matching the heading text, so GitHub-style anchors keep working.
 - **Highlight phrases only match plain text.** A phrase split by formatting (half bold, for example) will not be highlighted.
 - **Severity words.** Only exact `**word**` bold runs get severity marks.
-- **Inputs and output.** Parts must be `.md` or `.markdown`, and the output must end in `.html` or `.htm`. The script refuses anything else, so it cannot be pointed at a key file or made to overwrite one.
+- **Inputs and output.** Parts must be `.md` or `.markdown`, the token file `.json`, and the output must end in `.html` or `.htm`. An `output` from `doc.json` must stay inside the `doc.json` folder; only `--out` writes elsewhere. The script refuses anything else, so it cannot be pointed at a key file or made to overwrite one, and its error messages never quote a file's contents.
+- **Local images are embedded.** `![](chart.png)` becomes part of the page (PNG, JPEG, GIF or WebP, up to 25 MB, path relative to the Markdown file), so the page still shows it after it is moved or sent. A missing or mislabelled image stops the build. SVG is not embedded: convert it to PNG.
 - **Remote images load on open.** `![](https://…)` stays a live image, so whoever hosts it sees each view. For sensitive documents, use local images or none.
 - **Fonts.** Google Fonts needs network access. Offline, the page falls back to the `fallback` stack, so keep that stack sensible.
 - **Wide tables.** If a column in a wide table is too narrow, set `wideTable.widths`. Do not shrink the font further.

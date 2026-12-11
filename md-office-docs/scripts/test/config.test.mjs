@@ -134,3 +134,24 @@ test('NG: doc.json is not JSON', () => {
     assert.throws(() => loadConfig(argv(f.doc)), (e) => e instanceof UserError && /cannot read doc.json/.test(e.message));
   } finally { f.cleanup(); }
 });
+
+// A wrong "tokens" path must never print the file it points at (it may be a .env or a key).
+test('NG: tokens pointing at a .env file is refused before it is read', () => {
+  const f = fixture({ doc: { tokens: 'secrets.env' }, extra: { 'secrets.env': 'API_KEY=not-a-real-key-123\n' } });
+  try {
+    assert.throws(() => loadConfig(argv(f.doc)), (e) => e instanceof UserError && /token file must be a \.json file/.test(e.message) && !/not-a-real-key/.test(e.message));
+  } finally { f.cleanup(); }
+});
+test('NG: a token .json that is not JSON is reported without its contents', () => {
+  const f = fixture({ doc: { tokens: 'bad.json' }, extra: { 'bad.json': 'API_KEY=not-a-real-key-123\n' } });
+  try {
+    assert.throws(() => loadConfig(argv(f.doc)), (e) => e instanceof UserError && /it is not valid JSON/.test(e.message) && !/not-a-real-key/.test(e.message));
+  } finally { f.cleanup(); }
+});
+test('NG: doc.json that is not JSON is reported without its contents', () => {
+  const f = fixture();
+  try {
+    writeFileSync(f.doc, 'TOKEN=not-a-real-token-456');
+    assert.throws(() => loadConfig(argv(f.doc)), (e) => e instanceof UserError && /not valid JSON/.test(e.message) && !/not-a-real-token/.test(e.message));
+  } finally { f.cleanup(); }
+});

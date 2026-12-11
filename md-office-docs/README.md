@@ -148,7 +148,7 @@ A Markdown file can still name any local image the build can read, and the outpu
 npm test --prefix ~/.claude/skills/md-office-docs/scripts
 ```
 
-122 tests cover config validation, the Markdown model, each format's output and the command line. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
+153 tests cover config validation, the Markdown model, each format's output and the command line. Scenario tests build the kinds of documents people actually make (a runbook with screenshots in its steps, an onboarding deck with cards and a long table, an audit report with a cover and severity labels, plain handover notes) in every format and check that every word and picture arrives and every internal link lands. PDF tests are skipped when no browser is found. The tests write only to the system temp folder and stay offline. On Windows, `npm test` needs Node 21 or later (the test file pattern is expanded by Node, not by the shell).
 
 ## Folder
 

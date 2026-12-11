@@ -1,6 +1,6 @@
 # `doc.json` and token files
 
-`doc.json` sits next to the Markdown files. Relative paths in it (parts, tokens, output) resolve from its own folder.
+`doc.json` sits next to the Markdown files. Relative paths in it (parts, tokens, output) resolve from its own folder. Image paths in the Markdown resolve from the Markdown file's folder; local images are embedded in the page.
 
 ## Example
 
@@ -56,7 +56,7 @@ A single short note needs much less:
 | Field | Required | Meaning |
 |---|---|---|
 | `parts` | yes | Ordered list of `{ file, ref?, name?, extra?, outlineDepth? }`. `file` must end in `.md` or `.markdown`. With more than one part, `ref` defaults to A, B, C… and labels read «Part A · name». `name` defaults to the file's first `#` heading. `extra` is a muted note in the contents page. `outlineDepth: 3` also lists `###` headings for that part in the outline (default 2). |
-| `tokens` | yes | Path to a token file (see below), or the token object inline. |
+| `tokens` | yes | Path to a `.json` token file (see below), or the token object inline. |
 | `lang` | no | `en` or `vi` (default `en`). Any other value stops the build. It sets the chrome labels (Outline, Contents, Part, Print…) and `<html lang>`. |
 | `title` | no | Document title. It drives the cover, the app bar and the default running head. Without it there is no cover. |
 | `subtitle` | no | One or two sentences on the cover. Inline Markdown is allowed. |
@@ -73,7 +73,7 @@ A single short note needs much less:
 | `severity` | no | Words that get a severity highlighter when written as `**word**` exactly. Keys: `high`, `mid`, `low`. |
 | `wideTable` | no | Tables with at least `minCols` columns (default 6) get a fixed layout. `widths[i]` sets column *i*'s width (`rem`, `em`, `px`, `%`, `ch`, `mm`); `null` leaves it free. |
 | `noindex` | no | `false` drops `<meta name="robots" content="noindex">`, which is included by default. |
-| `output` | no | Output file name (default `document.html`); it must end in `.html` or `.htm`. `--out` on the command line overrides it. |
+| `output` | no | Output file name (default `document.html`); it must end in `.html` or `.htm` and stay inside the `doc.json` folder (a subfolder is fine). `--out` on the command line overrides it and may point anywhere. |
 
 ## Token file
 

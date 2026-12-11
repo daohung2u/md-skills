@@ -25,8 +25,12 @@ const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\([
 const FONT_RE = /^[\w\s"',.-]+$/;
 const GFONT_RE = /^[A-Za-z0-9+:;@,.=-]+$/;
 
+// A JSON syntax error quotes the start of the file. Never print it: a wrong path may point at
+// a .env or key file, and its contents would land in the terminal or the chat.
 const readJson = (file, what) => {
-  try { return JSON.parse(readFileSync(file, 'utf8')); } catch (e) { fail(`cannot read ${what} ${file}: ${e.message}`); }
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch (e) { fail(`cannot read ${what} ${file}: ${e.code || 'read error'}`); }
+  try { return JSON.parse(text); } catch { fail(`cannot read ${what} ${file}: it is not valid JSON`); }
 };
 
 // Office formats need 6-digit hex. Accept #rgb, #rrggbb, #rrggbbaa and rgb()/rgba(); explain anything else.
@@ -97,6 +101,7 @@ export function loadConfig(argv) {
   else {
     if (typeof cfg.tokens !== 'string') fail('"tokens" must be a path to a token file or an object');
     const tf = resolve(configDir, cfg.tokens);
+    if (!/\.json$/i.test(tf)) fail(`the token file must be a .json file, got: ${cfg.tokens}`);
     if (!existsSync(tf)) fail(`token file not found: ${tf}`);
     tokens = readJson(tf, 'token file');
     tokenDir = dirname(tf);

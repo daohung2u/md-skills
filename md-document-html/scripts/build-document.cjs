@@ -26,13 +26,31 @@ const args = process.argv.slice(2);
 if (!args[0] || args[0] === '-h' || args[0] === '--help') fail('usage: node build-document.cjs <doc.json> [--out <file.html>]');
 const configPath = path.resolve(args[0]);
 const configDir = path.dirname(configPath);
-let cfg;
-try { cfg = JSON.parse(fs.readFileSync(configPath, 'utf8')); } catch (e) { fail(`cannot read ${configPath}: ${e.message}`); }
+// A JSON syntax error quotes the start of the file. Never print it: a wrong path may point at
+// a .env or key file, and its contents would land in the terminal or the chat.
+function readJson(file, what) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) { fail(`cannot read ${what} ${file}: ${e.code || 'read error'}`); }
+  try { return JSON.parse(text); } catch { fail(`cannot read ${what} ${file}: it is not valid JSON`); }
+}
+const cfg = readJson(configPath, 'doc.json');
+if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) fail('doc.json must hold a JSON object');
 const outIdx = args.indexOf('--out');
 if (outIdx > 0 && !args[outIdx + 1]) fail('--out needs a file name, e.g. --out report.html');
-const out = path.resolve(configDir, outIdx > 0 ? path.resolve(args[outIdx + 1]) : (cfg.output || 'document.html'));
-// The builder only writes HTML and only reads Markdown, so a doc.json from someone else
-// cannot overwrite other files or pull a key or .env file into the page.
+// --out is typed by the user and may point anywhere. "output" comes from a doc.json that may be
+// someone else's, so it must stay inside the doc.json folder.
+let out;
+if (outIdx > 0) out = path.resolve(args[outIdx + 1]);
+else {
+  if (cfg.output !== undefined && typeof cfg.output !== 'string') fail('"output" must be a file name like "report.html"');
+  out = path.resolve(configDir, cfg.output || 'document.html');
+  const rel = path.relative(configDir, out);
+  if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) {
+    fail(`"output" must stay inside the doc.json folder, got "${cfg.output}". Use --out to write elsewhere.`);
+  }
+}
+// The builder only writes HTML and only reads Markdown and images, so a doc.json from someone
+// else cannot overwrite other kinds of file or pull a key or .env file into the page.
 if (!/\.html?$/i.test(out)) fail(`output must end in .html or .htm, got: ${out}`);
 
 const lang = cfg.lang === undefined ? 'en' : String(cfg.lang);
@@ -59,11 +77,14 @@ function loadTokens() {
   const t = cfg.tokens;
   if (!t) fail('doc.json has no "tokens". Create a design-token file first (SKILL.md, step 2).');
   if (typeof t === 'object') return t;
+  if (typeof t !== 'string') fail('"tokens" must be a path to a token file or an object');
   const file = path.resolve(configDir, t);
+  if (!/\.json$/i.test(file)) fail(`the token file must be a .json file, got: ${t}`);
   if (!fs.existsSync(file)) fail(`token file not found: ${file}`);
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail(`cannot read token file ${file}: ${e.message}`); }
+  return readJson(file, 'token file');
 }
 const tokens = loadTokens();
+if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) fail('the token file must hold a JSON object');
 const colors = tokens.colors || {};
 const missing = REQUIRED_COLORS.filter((k) => !colors[k]);
 if (missing.length) fail(`token set is missing colors: ${missing.join(', ')}`);
@@ -83,7 +104,7 @@ const rootVars = REQUIRED_COLORS.map((k) => `--${kebab(k)}:${colors[k]}`).join('
 // ---------- helpers ----------
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const generated = new Date().toISOString().slice(0, 10);
+const generated = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local time, as md-office-docs
 const fill = (s) => String(s).replace(/\{\{generated\}\}/g, generated);
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
@@ -135,6 +156,43 @@ md.renderer.rules.table_open = () => `<div class="table-wrap" data-region="${L.t
 md.renderer.rules.table_close = () => '</table></div>\n';
 const defaultFence = md.renderer.rules.fence;
 md.renderer.rules.fence = (...a) => `<div class="pre-wrap" data-region="${L.code}">` + defaultFence(...a) + '</div>';
+
+// Local images are embedded as data URIs, so the page still shows them after it is moved or
+// sent on. The file signature is checked, not just the extension. Remote images stay links.
+const IMAGE_MAX = 25 * 1024 * 1024;
+const IMAGE_TYPES = [
+  { ext: /\.png$/i, mime: 'image/png', sig: (b) => b.length > 8 && b[0] === 0x89 && b.toString('latin1', 1, 4) === 'PNG' },
+  { ext: /\.jpe?g$/i, mime: 'image/jpeg', sig: (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { ext: /\.gif$/i, mime: 'image/gif', sig: (b) => b.length > 6 && b.toString('latin1', 0, 4) === 'GIF8' },
+  { ext: /\.webp$/i, mime: 'image/webp', sig: (b) => b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' },
+];
+const imageCache = new Map();
+function inlineImage(src, dir, where) {
+  const file = path.resolve(dir, safeDecode(src.split(/[?#]/)[0]));
+  if (imageCache.has(file)) return imageCache.get(file);
+  const type = IMAGE_TYPES.find((t) => t.ext.test(file));
+  if (!type) fail(`${where}: only .png, .jpg, .gif and .webp images can be embedded, got ${src}`);
+  if (!fs.existsSync(file)) fail(`${where}: image not found: ${file}`);
+  const st = fs.statSync(file);
+  if (!st.isFile()) fail(`${where}: not a file: ${file}`);
+  if (st.size > IMAGE_MAX) fail(`${where}: image is larger than 25 MB: ${file}`);
+  const data = fs.readFileSync(file);
+  if (!type.sig(data)) fail(`${where}: ${file} is not a ${type.mime.slice(6).toUpperCase()} file (its contents do not match the extension)`);
+  const uri = `data:${type.mime};base64,${data.toString('base64')}`;
+  imageCache.set(file, uri);
+  return uri;
+}
+const defaultImage = md.renderer.rules.image;
+md.renderer.rules.image = (tokens_, idx, opts, env, self) => {
+  const t = tokens_[idx];
+  const src = t.attrGet('src') || '';
+  if (src && !/^[a-z][a-z0-9+.-]*:/i.test(src) && !src.startsWith('//')) {
+    const pi = env && env.pi !== undefined ? env.pi : -1;
+    const dir = pi >= 0 ? path.dirname(path.resolve(configDir, cfg.parts[pi].file)) : configDir;
+    t.attrSet('src', inlineImage(src, dir, pi >= 0 ? path.basename(cfg.parts[pi].file) : 'doc.json'));
+  }
+  return defaultImage(tokens_, idx, opts, env, self);
+};
 
 // ---------- highlights (text only, never inside tags or attributes) ----------
 const MARK_CLASS = { danger: 'nf', legal: 'legal', placeholder: 'ph' };
