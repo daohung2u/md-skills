@@ -1,6 +1,6 @@
-# claude-skills
+# md-skills
 
-Skills for [Claude Code](https://docs.claude.com/en/docs/claude-code/skills).
+[Claude Code](https://docs.claude.com/en/docs/claude-code/skills) skills that turn Markdown into documents.
 
 | Skill | What it does |
 |---|---|
@@ -18,7 +18,7 @@ Both read the same `doc.json` and `tokens.json`, so one folder of Markdown can b
 Paste this into Claude Code, with the skill name you want (`md-document-html` or `md-office-docs`):
 
 ```text
-Install the <skill-name> skill from https://github.com/daohung2u/claude-skills for me:
+Install the <skill-name> skill from https://github.com/daohung2u/md-skills for me:
 1. Clone the repository with --depth 1 into a temporary folder.
 2. Copy its <skill-name> folder to ~/.claude/skills/<skill-name>. If that folder already exists, ask me before replacing it.
 3. Run: npm ci --prefix ~/.claude/skills/<skill-name>/scripts
@@ -30,8 +30,8 @@ Do not run any other script from the repository, and delete the temporary clone 
 Or by hand:
 
 ```bash
-git clone --depth 1 https://github.com/daohung2u/claude-skills.git
-cp -R claude-skills/md-document-html ~/.claude/skills/
+git clone --depth 1 https://github.com/daohung2u/md-skills.git
+cp -R md-skills/md-document-html ~/.claude/skills/
 npm ci --prefix ~/.claude/skills/md-document-html/scripts
 ```
 

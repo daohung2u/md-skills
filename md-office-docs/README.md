@@ -37,7 +37,7 @@ Requires Node.js 20.6 or later. PDF output also needs Chrome, Chromium or Edge i
 Paste this into Claude Code:
 
 ```text
-Install the md-office-docs skill from https://github.com/daohung2u/claude-skills for me:
+Install the md-office-docs skill from https://github.com/daohung2u/md-skills for me:
 1. Clone the repository with --depth 1 into a temporary folder.
 2. Copy its md-office-docs folder to ~/.claude/skills/md-office-docs. If that folder already exists, ask me before replacing it.
 3. Run: npm ci --prefix ~/.claude/skills/md-office-docs/scripts
@@ -49,8 +49,8 @@ Do not run any other script from the repository, and delete the temporary clone 
 ### Or install it by hand
 
 ```bash
-git clone --depth 1 https://github.com/daohung2u/claude-skills.git
-cp -R claude-skills/md-office-docs ~/.claude/skills/
+git clone --depth 1 https://github.com/daohung2u/md-skills.git
+cp -R md-skills/md-office-docs ~/.claude/skills/
 npm ci --prefix ~/.claude/skills/md-office-docs/scripts
 ```
 

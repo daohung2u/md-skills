@@ -41,7 +41,7 @@ Requires Node.js 20 or later (tested with Node 22).
 Paste this into Claude Code:
 
 ```text
-Install the md-document-html skill from https://github.com/daohung2u/claude-skills for me:
+Install the md-document-html skill from https://github.com/daohung2u/md-skills for me:
 1. Clone the repository with --depth 1 into a temporary folder.
 2. Copy its md-document-html folder to ~/.claude/skills/md-document-html. If that folder already exists, ask me before replacing it.
 3. Run: npm ci --prefix ~/.claude/skills/md-document-html/scripts
@@ -55,8 +55,8 @@ Do not run any other script from the repository, and delete the temporary clone 
 1. Get the folder and copy it into your skills folder:
 
    ```bash
-   git clone --depth 1 https://github.com/daohung2u/claude-skills.git
-   cp -R claude-skills/md-document-html ~/.claude/skills/
+   git clone --depth 1 https://github.com/daohung2u/md-skills.git
+   cp -R md-skills/md-document-html ~/.claude/skills/
    ```
 
    For one project only, copy it to `<project>/.claude/skills/md-document-html/` instead.
