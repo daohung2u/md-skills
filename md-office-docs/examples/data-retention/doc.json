@@ -1,0 +1,38 @@
+{
+  "lang": "en",
+  "title": "Data Retention Policy",
+  "subtitle": "What we keep, for how long, and who deletes it.",
+  "htmlTitle": "Data Retention Policy · draft",
+  "org": "Fernhill Labs",
+  "runningHead": "Fernhill Labs · Data Retention Policy",
+  "status": "Draft",
+  "classification": {
+    "short": "Internal, do not share",
+    "note": "**Internal only.** Names systems that still keep data too long."
+  },
+  "control": [
+    ["Status", "Draft, not approved"],
+    ["Version", "0.3"],
+    ["Built on", "{{generated}}"],
+    ["Owner", "Privacy team"],
+    ["Approver", "[NAME]"],
+    ["Approval date", "[DATE]"],
+    ["Source", "`0*.md` in this folder. Edit the source, then rebuild."]
+  ],
+  "tokens": "tokens.json",
+  "parts": [
+    { "file": "01-scope.md", "ref": "A", "name": "Scope and principles" },
+    { "file": "02-schedule.md", "ref": "B", "name": "Retention schedule" },
+    { "file": "03-procedures.md", "ref": "C", "name": "Procedures", "outlineDepth": 3 },
+    { "file": "04-open-questions.md", "ref": "D", "name": "Open questions" }
+  ],
+  "highlights": [
+    { "text": "NOT FOUND", "style": "danger" },
+    { "text": "[LEGAL REVIEW NEEDED]", "style": "legal" },
+    { "regex": "\\[(NAME|DATE)\\]", "style": "placeholder" }
+  ],
+  "severity": { "high": ["High"], "mid": ["Medium"], "low": ["Low"] },
+  "wideTable": { "minCols": 6, "widths": ["2.6rem", "22%", "17%", "4.9rem", null, "5.2rem"] },
+  "output": "data-retention.html",
+  "office": { "formats": ["docx", "pdf", "pptx"], "outDir": "dist" }
+}

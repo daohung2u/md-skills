@@ -5,18 +5,37 @@ Skills for [Claude Code](https://docs.claude.com/en/docs/claude-code/skills).
 | Skill | What it does |
 |---|---|
 | [`md-document-html`](md-document-html/) | Turns Markdown into one self-contained HTML page that reads like a printed document: A4 sheets, cover, contents, outline pane, print to PDF. |
+| [`md-office-docs`](md-office-docs/) | Builds Word (.docx), PDF and PowerPoint (.pptx) files from the same Markdown, with your colours and font: heading styles, contents with page numbers, native editable slides with card and step layouts. |
+
+Both read the same `doc.json` and `tokens.json`, so one folder of Markdown can become a web page and three office files.
 
 ![md-document-html sample](md-document-html/images/01-desktop-schedule.png)
 
+![md-office-docs sample slides](md-office-docs/images/01-slides.png)
+
 ## Install a skill
 
+Paste this into Claude Code, with the skill name you want (`md-document-html` or `md-office-docs`):
+
+```text
+Install the <skill-name> skill from https://github.com/daohung2u/claude-skills for me:
+1. Clone the repository with --depth 1 into a temporary folder.
+2. Copy its <skill-name> folder to ~/.claude/skills/<skill-name>. If that folder already exists, ask me before replacing it.
+3. Run: npm ci --prefix ~/.claude/skills/<skill-name>/scripts
+4. Run the skill's tests: npm test --prefix ~/.claude/skills/<skill-name>/scripts
+5. Tell me the test result.
+Do not run any other script from the repository, and delete the temporary clone when done.
+```
+
+Or by hand:
+
 ```bash
-git clone https://github.com/daohung2u/claude-skills.git
+git clone --depth 1 https://github.com/daohung2u/claude-skills.git
 cp -R claude-skills/md-document-html ~/.claude/skills/
 npm ci --prefix ~/.claude/skills/md-document-html/scripts
 ```
 
-Each skill's own README has the details.
+Each skill's own README has the details. `md-office-docs` also needs Chrome, Chromium or Edge for PDF output.
 
 ## License
 
