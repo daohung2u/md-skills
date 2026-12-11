@@ -34,12 +34,28 @@ All screenshots come from the fictional sample in [`examples/data-retention/`](e
 
 ## Install
 
-Requires Node.js (tested with Node 22).
+Requires Node.js 20 or later (tested with Node 22).
+
+### Let Claude Code install it
+
+Paste this into Claude Code:
+
+```text
+Install the md-document-html skill from https://github.com/daohung2u/claude-skills for me:
+1. Clone the repository with --depth 1 into a temporary folder.
+2. Copy its md-document-html folder to ~/.claude/skills/md-document-html. If that folder already exists, ask me before replacing it.
+3. Run: npm ci --prefix ~/.claude/skills/md-document-html/scripts
+4. Run the skill's tests: npm test --prefix ~/.claude/skills/md-document-html/scripts
+5. Tell me the test result.
+Do not run any other script from the repository, and delete the temporary clone when done.
+```
+
+### Or install it by hand
 
 1. Get the folder and copy it into your skills folder:
 
    ```bash
-   git clone https://github.com/daohung2u/claude-skills.git
+   git clone --depth 1 https://github.com/daohung2u/claude-skills.git
    cp -R claude-skills/md-document-html ~/.claude/skills/
    ```
 
@@ -103,6 +119,10 @@ node ~/.claude/skills/md-document-html/scripts/build-document.cjs ~/.claude/skil
 
 Then open `examples/data-retention/data-retention.html`. The PDF printed from it is `data-retention.pdf` in the same folder.
 
+### Same Markdown, office files too
+
+The sister skill [`md-office-docs`](../md-office-docs/) reads the same `doc.json` and `tokens.json` and builds DOCX, PDF and PPTX. Its slide-layout hints (`<!-- layout: cards -->` on its own line under a `##`) are removed from this page, so one Markdown source serves both.
+
 ## Safety
 
 - Raw HTML in Markdown is escaped, not rendered.
@@ -120,6 +140,14 @@ The page is still a copy of your Markdown. If the content is sensitive, keep the
 - Labels for the page chrome (Outline, Contents, Part, Print) exist in English (`"lang": "en"`) and Vietnamese (`"lang": "vi"`).
 - Page numbers in the contents are part letters, not printed page numbers, because the browser decides page breaks.
 
+## Tests
+
+```bash
+npm test --prefix ~/.claude/skills/md-document-html/scripts
+```
+
+The tests run the real builder on throwaway folders in the system temp folder: the sample page still matches a fresh build, links, escaping, highlights, and every input the builder must refuse.
+
 ## Folder
 
 ```
@@ -128,6 +156,7 @@ md-document-html/
 ├── README.md                 this file
 ├── scripts/
 │   ├── build-document.cjs    the builder
+│   ├── test/                 node:test suite
 │   ├── package.json          markdown-it dependency
 │   └── package-lock.json     pinned versions for npm ci
 ├── references/

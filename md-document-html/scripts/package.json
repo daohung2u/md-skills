@@ -2,6 +2,12 @@
   "name": "md-document-html-scripts",
   "private": true,
   "description": "Runtime dependency of the md-document-html skill's build script.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
   "dependencies": {
     "markdown-it": "^14.1.0"
   }

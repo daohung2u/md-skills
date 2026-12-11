@@ -39,6 +39,7 @@ const lang = cfg.lang === undefined ? 'en' : String(cfg.lang);
 if (!Object.hasOwn(LABELS, lang)) fail(`lang must be one of ${Object.keys(LABELS).join(', ')}, got "${cfg.lang}"`);
 const L = LABELS[lang];
 if (!Array.isArray(cfg.parts) || !cfg.parts.length) fail('doc.json needs "parts": [{ "file": "x.md" }, ...]');
+cfg.parts.forEach((p, pi) => { if (!p || typeof p.file !== 'string') fail(`parts[${pi}] needs "file"`); });
 
 // ---------- markdown-it ----------
 // Only from this skill's own install (scripts/node_modules). Never from the project being
@@ -87,6 +88,22 @@ const fill = (s) => String(s).replace(/\{\{generated\}\}/g, generated);
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+}
+
+// Slide layout hints (`<!-- layout: cards -->`) are for the md-office-docs skill, which builds
+// PPTX from the same Markdown. Raw HTML is off here, so blank those lines instead of printing
+// them; lines inside fenced code stay as they are.
+function stripLayoutHints(src) {
+  let fence = null;
+  return src.split(/\r?\n/).map((line) => {
+    const f = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length && /^ {0,3}[`~]+\s*$/.test(line)) fence = null;
+      return line;
+    }
+    if (f) { fence = f[1]; return line; }
+    return /^ {0,3}<!--\s*layout:\s*[a-z-]+\s*-->\s*$/.test(line) ? '' : line;
+  }).join('\n');
 }
 
 const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
@@ -167,11 +184,10 @@ let tocRows = '';
 let h2Total = 0;
 // Pass 1: parse every part and give headings stable ids (links may point across parts).
 const parsed = cfg.parts.map((p, pi) => {
-  if (!p || typeof p.file !== 'string') fail(`parts[${pi}] needs "file"`);
   const file = path.resolve(configDir, p.file);
   if (!/\.(md|markdown)$/i.test(file)) fail(`parts[${pi}].file must be a .md or .markdown file, got: ${p.file}`);
   if (!fs.existsSync(file)) fail(`part file not found: ${file}`);
-  const tokens_ = md.parse(fs.readFileSync(file, 'utf8'), {});
+  const tokens_ = md.parse(stripLayoutHints(fs.readFileSync(file, 'utf8')), {});
   const id0 = docId(pi);
   const heads = [];
   const ids = new Map();

@@ -28,6 +28,7 @@ The Markdown files stay the source of truth. The HTML is generated output: to ch
 | `scripts/package.json` | Its only dependency, `markdown-it`. Run `npm ci --prefix <skill>/scripts` once after installing the skill (`package-lock.json` pins the tested version); the script loads it from there only |
 | `references/config.md` | Every `doc.json` field, with an example. Read it before writing a `doc.json` |
 | `references/tokens.example.json` | A neutral design-token template. Copy and adapt it; never use it silently |
+| `scripts/test/` | `npm test --prefix <skill>/scripts` runs the builder on temp folders and checks the output |
 | `examples/data-retention/` | A complete fictional sample: md parts, `doc.json`, `tokens.json` and the built HTML |
 
 ## Workflow
@@ -114,3 +115,4 @@ These choices keep later edits consistent.
 - **Remote images load on open.** `![](https://…)` stays a live image, so whoever hosts it sees each view. For sensitive documents, use local images or none.
 - **Fonts.** Google Fonts needs network access. Offline, the page falls back to the `fallback` stack, so keep that stack sensible.
 - **Wide tables.** If a column in a wide table is too narrow, set `wideTable.widths`. Do not shrink the font further.
+- **Slide hints.** A line `<!-- layout: cards -->` or `<!-- layout: steps -->` is a hint for the `md-office-docs` skill, which builds slides from the same Markdown. This builder blanks such lines (outside code blocks) instead of printing them, so leave them in place.
