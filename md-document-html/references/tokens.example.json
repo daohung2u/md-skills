@@ -1,0 +1,33 @@
+{
+  "name": "neutral-example",
+  "description": "Neutral starting point. Copy next to doc.json as tokens.json and change primary/accent/font to match the user's brand.",
+  "font": {
+    "family": "",
+    "googleFonts": "",
+    "fallback": "system-ui,-apple-system,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif",
+    "mono": "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+  },
+  "colors": {
+    "desk": "#e4e6ea",
+    "paper": "#ffffff",
+    "ink": "#1d2129",
+    "ink2": "#454c59",
+    "muted": "#636a76",
+    "rule": "#d6d9df",
+    "grid": "#c4c8d0",
+    "headFill": "#eff1f4",
+    "primary": "#23303f",
+    "accent": "#8a96a8",
+    "accentInk": "#4a5566",
+    "link": "#1f56a8",
+    "danger": "#a8281b",
+    "legal": "#4b2a91",
+    "noteBg": "#f7f8fa",
+    "noteLine": "#d6d9df",
+    "codeBg": "#f0f2f5",
+    "hlHigh": "#f6c4bc",
+    "hlMid": "#ffe08a",
+    "hlLow": "#bfe6cb",
+    "hlLegal": "#dccffa"
+  }
+}

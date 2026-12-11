@@ -1,0 +1,8 @@
+{
+  "name": "md-document-html-scripts",
+  "private": true,
+  "description": "Runtime dependency of the md-document-html skill's build script.",
+  "dependencies": {
+    "markdown-it": "^14.1.0"
+  }
+}
